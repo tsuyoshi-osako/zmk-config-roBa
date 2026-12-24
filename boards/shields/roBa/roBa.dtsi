@@ -84,7 +84,6 @@
 
     kscan0: kscan {
         compatible = "zmk,kscan-gpio-matrix";
-        label = "KSCAN";
         diode-direction = "col2row";
             row-gpios
                 = <&xiao_d 1 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
@@ -125,4 +124,14 @@
         status = "disabled";
         reg = <0>;
     };
+};
+
+// P0.09 / P0.10 (NFC) を GPIO として使う
+&uicr {
+    nfct-pins-as-gpios;
+};
+
+// Zephyr 4.1 が既定で有効にする CDC ACM UART は使わない
+&board_cdc_acm_uart {
+    status = "disabled";
 };

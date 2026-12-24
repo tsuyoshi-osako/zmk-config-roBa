@@ -8,26 +8,38 @@
     quick-tap-ms = <0>;
 };
 
-&trackball {
-    automouse-layer = <4>;
-    scroll-layers = <5>;
+#ifdef ROBA_CENTRAL
+#include <behaviors/runtime_macro.dtsi>
+#include <behaviors/runtime_tapdance.dtsi>
 
-    // arrows {
-    //     layers = <3>;
-    //     bindings =
-    //         <&kp RIGHT_ARROW>,
-    //         <&kp LEFT_ARROW>,
-    //         <&kp UP_ARROW>,
-    //         <&kp DOWN_ARROW>;
-    //     tick = <10>;
-    //     wait-ms = <5>;
-    //     tap-ms = <5>;
-    // };
+// 自動マウスレイヤー（旧 automouse-layer = <4>、700ms）
+&mouse_runtime_input_processor {
+    temp-layer-enabled;
+    temp-layer = <4>;
+    temp-layer-activation-delay-ms = <0>;
+    temp-layer-deactivation-delay-ms = <700>;
 };
 
+// スクロールレイヤー（旧 scroll-layers = <5>、SCROLL_TICK=16）
+&scroll_runtime_input_processor {
+    active-layers = <BIT(5)>;
+    x-codes = <INPUT_REL_X>;
+    y-codes = <INPUT_REL_Y>;
+    xy-to-scroll-enabled;
+    y-invert;
+    scale-multiplier = <1>;
+    scale-divisor = <16>;
+    axis-snap-mode = <AXIS_SNAP_MODE_Y>;
+    axis-snap-threshold = <60>;
+    axis-snap-timeout-ms = <500>;
+};
+#endif
+
 / {
-    combos {
-        compatible = "zmk,combos";
+#ifdef ROBA_CENTRAL
+    // DYA Studio で編集できるコンボの初期値
+    runtime_combo_defaults {
+        compatible = "cormoran,runtime-combo-defaults";
 
         tab {
             bindings = <&kp TAB>;
@@ -54,20 +66,21 @@
             key-positions = <24 25>;
         };
     };
+#endif
 
     macros {
         to_layer_0: to_layer_0 {
             compatible = "zmk,behavior-macro-one-param";
             #binding-cells = <1>;
             bindings = <&to 0 &macro_param_1to1 &kp MACRO_PLACEHOLDER>;
-            label = "TO_LAYER_0";
+            display-name = "To Layer 0 + Key";
         };
     };
 
     behaviors {
         lt_to_layer_0: lt_to_layer_0 {
             compatible = "zmk,behavior-hold-tap";
-            label = "LAYER_TAP_TO_0";
+            display-name = "Layer-Tap (to 0)";
             bindings = <&mo>, <&to_layer_0>;
 
             #binding-cells = <2>;
@@ -80,10 +93,10 @@
 
         default_layer {
             bindings = <
-&kp Q             &kp W         &kp E         &kp R           &kp T                                                         &kp Y        &kp U  &lt 5 I    &kp O    &kp P
-&kp A             &kp S         &kp D         &kp F           &kp G        &kp ESC                   &kp DELETE             &kp H        &kp J  &kp K      &kp L    &kp MINUS
-&mt LEFT_SHIFT Z  &kp X         &kp C         &kp V           &kp B        &kp LEFT_PARENTHESIS      &kp RIGHT_PARENTHESIS  &kp N        &kp M  &kp COMMA  &kp DOT  &kp SLASH
-&kp LCTRL         &kp LEFT_WIN  &kp LEFT_ALT  &kp LEFT_SHIFT  &lt 2 SPACE  &kp BACKSPACE             &kp TAB                &lt 1 ENTER                             &lt 3 SQT
+&kp Q  &kp W  &kp E  &kp R  &kp T  &kp Y  &kp U  &lt 5 I  &kp O  &kp P
+&kp A  &kp S  &kp D  &kp F  &kp G  &kp ESC  &kp LC(X)  &kp H  &kp J  &kp K  &kp L  &kp MINUS
+&mt LEFT_SHIFT Z  &kp X  &kp C  &kp V  &kp B  &kp LC(C)  &kp LC(V)  &kp N  &kp M  &kp COMMA  &kp DOT  &kp SLASH
+&kp LCTRL  &kp LEFT_WIN  &kp LEFT_ALT  &kp LEFT_SHIFT  &lt 2 SPACE  &kp BACKSPACE  &kp TAB  &lt 1 ENTER  &lt 3 SQT
             >;
 
             sensor-bindings = <&inc_dec_kp PG_UP PAGE_DOWN>;
@@ -91,19 +104,19 @@
 
         NUM_ARROW {
             bindings = <
-&trans         &trans    &trans        &trans     &trans                      &trans           &kp KP_NUMBER_7  &kp KP_NUMBER_8  &kp KP_NUMBER_9  &kp PLUS
-&kp LA(GRAVE)  &kp LEFT  &kp UP_ARROW  &kp RIGHT  &trans  &trans      &trans  &trans           &kp KP_NUMBER_4  &kp KP_NUMBER_5  &kp KP_NUMBER_6  &kp SEMICOLON
-&trans         &trans    &kp DOWN      &trans     &trans  &trans      &trans  &kp KP_NUMBER_0  &kp KP_NUMBER_1  &kp KP_NUMBER_2  &kp KP_NUMBER_3  &kp KP_DIVIDE
-&trans         &trans    &trans        &trans     &trans  &trans      &trans  &trans                                                              &kp KP_MULTIPLY
+&trans  &trans  &kp UP_ARROW  &trans  &trans  &trans  &kp KP_NUMBER_7  &kp KP_NUMBER_8  &kp KP_NUMBER_9  &kp PLUS
+&kp LC(SPACE)  &kp LEFT  &kp DOWN  &kp RIGHT  &trans  &trans  &trans  &trans  &kp KP_NUMBER_4  &kp KP_NUMBER_5  &kp KP_NUMBER_6  &kp SEMICOLON
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &kp KP_NUMBER_0  &kp KP_NUMBER_1  &kp KP_NUMBER_2  &kp KP_NUMBER_3  &kp KP_DIVIDE
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &kp KP_MULTIPLY
             >;
         };
 
         FUNCTION {
             bindings = <
-&kp F1           &kp F2       &kp F3    &kp F4      &kp F5                            &kp F6     &kp F7         &kp F8        &kp F9                &kp F10
-&kp EXCLAMATION  &kp AT_SIGN  &kp HASH  &kp DOLLAR  &kp ASTERISK  &trans      &trans  &kp CARET  &kp AMPERSAND  &kp ASTERISK  &kp LEFT_PARENTHESIS  &kp RIGHT_PARENTHESIS
-&kp PRINTSCREEN  &trans       &trans    &trans      &trans        &trans      &trans  &trans     &trans         &trans        &trans                &trans
-&trans           &trans       &trans    &trans      &trans        &trans      &trans  &trans                                                        &trans
+&kp F1  &kp F2  &kp F3  &kp F4  &kp F5  &kp F6  &kp F7  &kp F8  &kp F9  &kp F10
+&kp EXCLAMATION  &kp AT_SIGN  &kp HASH  &kp DOLLAR  &kp ASTERISK  &trans  &trans  &kp CARET  &kp AMPERSAND  &kp ASTERISK  &kp LEFT_PARENTHESIS  &kp RIGHT_PARENTHESIS
+&kp PRINTSCREEN  &trans  &trans  &trans  &trans  &kp LC(V)  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
             >;
         };
 
@@ -120,10 +133,10 @@
 
         MOUSE {
             bindings = <
-&trans  &trans     &trans     &trans     &trans                      &trans  &trans    &trans    &trans    &trans
-&trans  &mkp RCLK  &mkp MCLK  &mkp LCLK  &trans  &trans      &trans  &trans  &mkp MB1  &mkp MB3  &mkp MB2  &trans
-&trans  &trans     &trans     &trans     &trans  &trans      &trans  &trans  &trans    &trans    &trans    &trans
-&trans  &trans     &trans     &trans     &trans  &trans      &trans  &trans                                &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &mkp RCLK  &mo 5  &mkp LCLK  &trans  &trans  &trans  &trans  &mkp MB1  &mkp MB3  &mkp MB2  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
             >;
         };
 

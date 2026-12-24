@@ -1,3 +1,11 @@
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+#include <input/processors.dtsi>
+#include <input/processors/runtime-input-processor.dtsi>
+#include <dt-bindings/zmk/runtime_input_processor.h>
+
+// キーマップ側で、右手（セントラル）だけの機能を有効にする目印
+#define ROBA_CENTRAL
+
 #include "roBa.dtsi"
 
 &default_transform {
@@ -19,6 +27,19 @@
         status = "okay";
         compatible = "zmk,input-listener";
         device = <&trackball>;
+        // スクロール中は X/Y がホイールに変わるので、mouse 側（自動マウスレイヤー）は動かない
+        input-processors = <&scroll_runtime_input_processor &mouse_runtime_input_processor>;
+    };
+
+    // DYA Studio の配列図にトラックボールを表示する
+    trackball_layout: trackball_layout {
+        compatible = "cormoran,physical-layout-trackball";
+        display-name = "Trackball";
+        size = <180>;
+        x = <930>;
+        y = <330>;
+        linked-device-identifiers = "mouse", "scroll";
+        linked-subsystems = "cormoran_rip", "cormoran_rip";
     };
 };
 
@@ -53,9 +74,13 @@
 
     trackball: trackball@0 {
         status = "okay";
-        compatible = "pixart,pmw3610";
+        compatible = "cormoran,pmw3610";
         reg = <0>;
         spi-max-frequency = <2000000>;
         irq-gpios = <&gpio0 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+        cpi = <400>;
+        evt-type = <INPUT_EV_REL>;
+        x-input-code = <INPUT_REL_X>;
+        y-input-code = <INPUT_REL_Y>;
     };
 };
